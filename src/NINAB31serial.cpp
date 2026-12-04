@@ -27,8 +27,18 @@ bool NINAB31Serial::configModule(){
 }
 
 bool NINAB31Serial::begin(){
-    //SerialBLE.begin(115200);
+#if defined(ARDUINO_SENSEBOX_MCU_ESP32S2)
+    // Pass the XBee socket pins explicitly: without pins, arduino-esp32 3.x
+    // puts Serial1 on GPIO4/5 on the ESP32-S2 (2.x used 18/17), so the Bee
+    // never answers.
+  #if defined(PIN_XB1_RXD) && defined(PIN_XB1_TXD)
+    SerialBLE.begin(115200, SERIAL_8N1, PIN_XB1_RXD, PIN_XB1_TXD);
+  #else
+    SerialBLE.begin(115200, SERIAL_8N1, 18, 17);
+  #endif
+#else
     SerialBLE.begin(115200);
+#endif
     delay(500);
     checkResponse("AT",500); //throwaway command in case buffer gets reinitialized because Serial3.begin was already called
     for(int i=0;i<3;i++){ //try to send a command, in case it fails configure device and restart it
